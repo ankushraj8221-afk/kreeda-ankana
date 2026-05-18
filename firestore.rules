@@ -1,0 +1,72 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Common helpers
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    // Slot Validation
+    function isValidSlot(data) {
+      return data.keys().hasAll(['date', 'startTime', 'endTime', 'teamName', 'sport', 'createdAt']) &&
+             data.keys().size() == 6 &&
+             data.date is string && data.date.size() == 10 &&
+             data.startTime is string && data.startTime.size() == 5 &&
+             data.endTime is string && data.endTime.size() == 5 &&
+             data.teamName is string && data.teamName.size() <= 50 &&
+             data.sport is string && data.sport.size() <= 30 &&
+             data.createdAt is timestamp;
+    }
+
+    match /slots/{slotId} {
+      allow read: if true;
+      allow create: if isValidId(slotId) && isValidSlot(incoming()) && incoming().createdAt == request.time;
+      // Without login, we can't truly protect updates/deletes, but we'll allow them for this demo
+      allow update, delete: if true; 
+    }
+
+    // Challenge Validation
+    function isValidChallenge(data) {
+      return data.keys().hasAll(['challengerTeam', 'sport', 'message', 'status', 'createdAt']) &&
+             data.challengerTeam is string && data.challengerTeam.size() <= 50 &&
+             data.sport is string && data.sport.size() <= 30 &&
+             data.message is string && data.message.size() <= 500 &&
+             data.status in ['open', 'accepted'] &&
+             data.createdAt is timestamp;
+    }
+
+    match /challenges/{challengeId} {
+      allow read: if true;
+      allow create: if isValidId(challengeId) && isValidChallenge(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidChallenge(incoming());
+      allow delete: if true;
+    }
+
+    // Match Result Validation
+    function isValidResult(data) {
+      return data.keys().hasAll(['teamA', 'teamB', 'scoreA', 'scoreB', 'sport', 'date', 'createdAt']) &&
+             data.teamA is string && data.teamA.size() <= 50 &&
+             data.teamB is string && data.teamB.size() <= 50 &&
+             data.scoreA is int && data.scoreB is int &&
+             data.sport is string && data.sport.size() <= 30 &&
+             data.date is string && data.date.size() == 10 &&
+             data.createdAt is timestamp;
+    }
+
+    match /results/{resultId} {
+      allow read: if true;
+      allow create: if isValidId(resultId) && isValidResult(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidResult(incoming());
+      allow delete: if true;
+    }
+  }
+}

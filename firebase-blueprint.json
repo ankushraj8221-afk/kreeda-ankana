@@ -1,0 +1,63 @@
+{
+  "entities": {
+    "Slot": {
+      "title": "Booking Slot",
+      "description": "A reserved time slot for a team on the ground.",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "format": "date", "description": "Date of the booking (YYYY-MM-DD)" },
+        "startTime": { "type": "string", "description": "Start time (HH:mm)" },
+        "endTime": { "type": "string", "description": "End time (HH:mm)" },
+        "teamName": { "type": "string", "description": "Name of the team that booked the slot" },
+        "sport": { "type": "string", "description": "The sport being played (e.g., Volleyball, Cricket)" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "startTime", "endTime", "teamName", "sport", "createdAt"]
+    },
+    "Challenge": {
+      "title": "Match Challenge",
+      "description": "A public challenge posted by a team.",
+      "type": "object",
+      "properties": {
+        "challengerTeam": { "type": "string", "description": "Name of the challenger team" },
+        "sport": { "type": "string", "description": "Sport for the challenge" },
+        "message": { "type": "string", "description": "Challenge details/message" },
+        "date": { "type": "string", "description": "Target date for the match" },
+        "status": { "type": "string", "enum": ["open", "accepted"], "description": "Current status of the challenge" },
+        "acceptedBy": { "type": "string", "description": "Name of the team that accepted the challenge" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["challengerTeam", "sport", "message", "status", "createdAt"]
+    },
+    "MatchResult": {
+      "title": "Match Result",
+      "description": "Scores and results of a completed match.",
+      "type": "object",
+      "properties": {
+        "teamA": { "type": "string" },
+        "teamB": { "type": "string" },
+        "scoreA": { "type": "integer" },
+        "scoreB": { "type": "integer" },
+        "sport": { "type": "string" },
+        "date": { "type": "string" },
+        "matchSummary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["teamA", "teamB", "scoreA", "scoreB", "sport", "date", "createdAt"]
+    }
+  },
+  "firestore": {
+    "slots": {
+      "schema": "Slot",
+      "description": "Collection of ground bookings."
+    },
+    "challenges": {
+      "schema": "Challenge",
+      "description": "Collection of open and accepted match challenges."
+    },
+    "results": {
+      "schema": "MatchResult",
+      "description": "Collection of past match scores."
+    }
+  }
+}
